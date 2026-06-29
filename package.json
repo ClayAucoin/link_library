@@ -1,0 +1,13 @@
+{
+  "name": "link-library-site",
+  "version": "1.0.0",
+  "description": "Small editable link library website using HTML, CSS, JS, and JSON storage.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.3"
+  }
+}

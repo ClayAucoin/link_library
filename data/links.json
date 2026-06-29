@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sample-1",
+    "title": "Google Sheets Help",
+    "url": "https://support.google.com/docs/",
+    "description": "Official Google Docs Editors help center.",
+    "updatedAt": "2026-06-29T00:00:00.000Z"
+  },
+  {
+    "id": "sample-2",
+    "title": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/",
+    "description": "Great reference for HTML, CSS, and JavaScript.",
+    "updatedAt": "2026-06-29T00:00:00.000Z"
+  }
+]
