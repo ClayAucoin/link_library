@@ -26,7 +26,7 @@ function renderLinks() {
     return (
       link.title.toLowerCase().includes(searchTerm) ||
       link.url.toLowerCase().includes(searchTerm) ||
-      link.description.toLowerCase().includes(searchTerm)
+      (link.description || '').toLowerCase().includes(searchTerm)
     );
   });
 
@@ -37,14 +37,31 @@ function renderLinks() {
     const card = document.createElement('article');
     card.className = 'link-card';
 
+    const index = links.findIndex(item => item.id === link.id);
+    const isFirst = index === 0;
+    const isLast = index === links.length - 1;
+
+    const descriptionHtml = link.description && link.description.trim()
+      ? `<p>${escapeHtml(link.description)}</p>`
+      : '';
+
     card.innerHTML = `
-      <h3>${escapeHtml(link.title)}</h3>
-      <a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.url)}</a>
-      <p>${escapeHtml(link.description || 'No description added.')}</p>
-      <div class="card-actions">
-        <button type="button" data-action="edit" data-id="${escapeAttribute(link.id)}">Edit</button>
-        <button type="button" class="danger" data-action="delete" data-id="${escapeAttribute(link.id)}">Delete</button>
+      <div class="card-header">
+        <h3>
+          <a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener noreferrer">
+            ${escapeHtml(link.title)}
+          </a>
+        </h3>
+
+        <div class="card-actions" aria-label="Actions for ${escapeAttribute(link.title)}">
+          <button type="button" class="small secondary" data-action="up" data-id="${escapeAttribute(link.id)}" ${isFirst ? 'disabled' : ''}>↑</button>
+          <button type="button" class="small secondary" data-action="down" data-id="${escapeAttribute(link.id)}" ${isLast ? 'disabled' : ''}>↓</button>
+          <button type="button" class="small" data-action="edit" data-id="${escapeAttribute(link.id)}">Edit</button>
+          <button type="button" class="small danger" data-action="delete" data-id="${escapeAttribute(link.id)}">Delete</button>
+        </div>
       </div>
+
+      ${descriptionHtml}
     `;
 
     linkList.appendChild(card);
@@ -113,6 +130,31 @@ async function deleteLink(id) {
   showMessage('Link deleted.');
 }
 
+async function moveLink(id, direction) {
+  const index = links.findIndex(item => item.id === id);
+  if (index === -1) return;
+
+  const newIndex = direction === 'up' ? index - 1 : index + 1;
+  if (newIndex < 0 || newIndex >= links.length) return;
+
+  [links[index], links[newIndex]] = [links[newIndex], links[index]];
+  renderLinks();
+
+  const response = await fetch('/api/links/reorder', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids: links.map(link => link.id) })
+  });
+
+  if (!response.ok) {
+    await loadLinks();
+    showMessage('Could not save the new order.', true);
+    return;
+  }
+
+  showMessage('Order updated.');
+}
+
 function resetForm() {
   form.reset();
   linkIdInput.value = '';
@@ -157,6 +199,8 @@ linkList.addEventListener('click', event => {
 
   if (action === 'edit') editLink(id);
   if (action === 'delete') deleteLink(id);
+  if (action === 'up') moveLink(id, 'up');
+  if (action === 'down') moveLink(id, 'down');
 });
 
 loadLinks().catch(() => {

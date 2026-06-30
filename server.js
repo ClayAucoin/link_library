@@ -77,6 +77,30 @@ app.post('/api/links', async (req, res) => {
   }
 });
 
+
+app.put('/api/links/reorder', async (req, res) => {
+  try {
+    const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
+    const links = await readLinks();
+
+    if (ids.length !== links.length) {
+      return res.status(400).json({ error: 'Reorder request must include every link ID.' });
+    }
+
+    const linkMap = new Map(links.map(link => [link.id, link]));
+    const reordered = ids.map(id => linkMap.get(id));
+
+    if (reordered.some(link => !link)) {
+      return res.status(400).json({ error: 'Reorder request contains an unknown link ID.' });
+    }
+
+    await saveLinks(reordered);
+    res.json(reordered);
+  } catch (error) {
+    res.status(500).json({ error: 'Could not reorder links.' });
+  }
+});
+
 app.put('/api/links/:id', async (req, res) => {
   try {
     const links = await readLinks();

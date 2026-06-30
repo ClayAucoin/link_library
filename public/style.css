@@ -90,6 +90,16 @@ button.danger {
   background: #dc2626;
 }
 
+button.small {
+  padding: 7px 10px;
+  font-size: 0.88rem;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
 .list-header {
   display: flex;
   justify-content: space-between;
@@ -118,13 +128,23 @@ button.danger {
   background: #ffffff;
 }
 
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
 .link-card h3 {
-  margin: 0 0 6px;
+  margin: 0;
+  font-size: 1.1rem;
 }
 
 .link-card a {
   color: #2563eb;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .link-card p {
@@ -135,8 +155,10 @@ button.danger {
 
 .card-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .message {
@@ -166,5 +188,14 @@ button.danger {
 
   .list-header input {
     max-width: none;
+  }
+
+  .card-header {
+    flex-direction: column;
+  }
+
+  .card-actions {
+    justify-content: flex-start;
+    margin-left: 0;
   }
 }
